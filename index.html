@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaCart - Modern E-Commerce</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font family -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Slate-50 background */
+        }
+        /* Custom scrollbar for a cleaner look */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: #6366f1; /* Indigo-500 */
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background-color: #e2e8f0; /* Slate-200 */
+        }
+    </style>
+    <!-- Custom Tailwind Configuration for Indigo/Slate Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#4f46e5', // Indigo-600
+                        'secondary': '#1e293b', // Slate-800
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen antialiased">
+
+    <!-- Header & Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-secondary shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <h1 class="text-3xl font-extrabold text-white tracking-wider">
+                Nova<span class="text-primary">Cart</span>
+            </h1>
+
+            <!-- Cart Icon and Count -->
+            <button id="cart-button" class="relative p-2 rounded-full hover:bg-slate-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-primary">
+                <!-- Cart Icon (Inline SVG for sleek look) -->
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                <!-- Cart Count Badge -->
+                <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                    0
+                </span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <!-- Hero Section -->
+        <div class="bg-primary text-white rounded-xl shadow-2xl p-8 mb-12">
+            <h2 class="text-4xl font-bold mb-2">Explore the Future of Shopping.</h2>
+            <p class="text-indigo-200">Curated tech and lifestyle essentials, delivered with supersonic speed.</p>
+        </div>
+
+        <!-- Product Grid -->
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold text-secondary mb-8 border-b-2 border-primary pb-2">Featured Products</h2>
+            <div id="product-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Products will be injected here by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Notification/Message Box -->
+        <div id="notification-box" class="fixed bottom-5 right-5 z-[99] p-4 bg-green-500 text-white rounded-lg shadow-xl hidden transition-all duration-300 ease-in-out transform" role="alert">
+            <!-- Message will be injected here -->
+        </div>
+    </main>
+
+    <!-- Shopping Cart Modal (Side Panel) -->
+    <div id="cart-modal" class="fixed top-0 right-0 h-full w-full md:w-96 bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-500 ease-in-out flex flex-col">
+        <!-- Cart Header -->
+        <div class="p-6 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+            <h3 class="text-2xl font-bold text-secondary">Your Cart</h3>
+            <button id="close-cart-button" class="text-slate-500 hover:text-red-600 transition duration-150">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items" class="flex-grow p-6 space-y-4 overflow-y-auto custom-scroll">
+            <p id="empty-cart-message" class="text-center text-slate-500 italic">Your cart is empty. Time to shop!</p>
+            <!-- Cart items will be dynamically added here -->
+        </div>
+
+        <!-- Cart Footer (Total & Checkout) -->
+        <div class="p-6 border-t border-slate-200 bg-slate-50">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-xl font-semibold text-secondary">Subtotal:</span>
+                <span id="cart-total" class="text-2xl font-bold text-primary">$0.00</span>
+            </div>
+            <button id="checkout-button" class="w-full py-3 bg-primary text-white font-bold rounded-lg hover:bg-indigo-700 transition duration-300 shadow-lg shadow-primary/50 disabled:bg-slate-400" disabled>
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Backdrop for the Modal -->
+    <div id="cart-backdrop" class="fixed inset-0 bg-secondary bg-opacity-75 z-40 hidden transition-opacity duration-300"></div>
+
+    <!-- Footer -->
+    <footer class="bg-secondary text-slate-400 p-6">
+        <div class="max-w-7xl mx-auto text-center text-sm">
+            &copy; 2025 NovaCart. All rights reserved. | Crafted with <span class="text-red-500">&hearts;</span> by <span class="text-white font-semibold">Ansh Pal</span>
+        </div>
+    </footer>
+
+    <script>
+        // --- Core Application Logic ---
+
+        // In-memory cart state (resets on page refresh, as this is a frontend-only demo)
+        let cart = [];
+
+        // 10 Product Definitions with visually distinct placeholder images
+        const products = [
+            // Using different colors and descriptive text for simulated images
+            { id: 1, name: "Aether Pods Pro", price: 249.99, description: "Noise-cancelling earbuds with crystal clear audio.", imageUrl: "https://placehold.co/600x400/4f46e5/ffffff?text=Earbuds%20%7C%20Aether+Pods" },
+            { id: 2, name: "Quantum Laptop Stand", price: 49.99, description: "Ergonomic aluminum stand for optimal posture.", imageUrl: "https://placehold.co/600x400/334155/ffffff?text=Laptop%20Stand%20%7C%20Aluminum" },
+            { id: 3, name: "Chrono Watch X2", price: 199.99, description: "Smartwatch with 14-day battery life and GPS.", imageUrl: "https://placehold.co/600x400/fb923c/ffffff?text=Smartwatch%20%7C%20Chrono+X2" },
+            { id: 4, name: "Nebula Projector Mini", price: 349.00, description: "Pocket-sized 4K projector for instant cinema.", imageUrl: "https://placehold.co/600x400/f87171/ffffff?text=Mini%20Projector%20%7C%204K" },
+            { id: 5, name: "Hyperion Keyboard", price: 129.50, description: "Mechanical keyboard with silent, tactile switches.", imageUrl: "https://placehold.co/600x400/10b981/ffffff?text=Mechanical%20Keyboard%20%7C%20RGB" },
+            { id: 6, name: "Zenith Flow Bottle", price: 29.99, description: "Smart insulated water bottle that tracks hydration.", imageUrl: "https://placehold.co/600x400/60a5fa/ffffff?text=Smart%20Bottle%20%7C%20Hydration" },
+            { id: 7, name: "Oculus VR Headset", price: 599.99, description: "Next-gen virtual reality for immersive gaming.", imageUrl: "https://placehold.co/600x400/7c3aed/ffffff?text=VR+Headset%20%7C%20Immersive" },
+            { id: 8, name: "TerraDesk Mat", price: 39.00, description: "Vegan leather desk mat, waterproof and durable.", imageUrl: "https://placehold.co/600x400/a3e635/1e293b?text=Desk%20Mat%20%7C%20Vegan+Leather" },
+            { id: 9, name: "Arcadia Power Bank", price: 65.00, description: "20,000mAh portable charger with rapid wireless charging.", imageUrl: "https://placehold.co/600x400/facc15/1e293b?text=Power+Bank%20%7C%2020000mAh" },
+            { id: 10, name: "Echo Smart Speaker", price: 89.99, description: "Voice-controlled speaker with premium 360° sound.", imageUrl: "https://placehold.co/600x400/64748b/ffffff?text=Smart%20Speaker%20%7C%20360%C2%B0%20Sound" },
+        ];
+
+        // --- DOM Elements ---
+        const productListEl = document.getElementById('product-list');
+        const cartCountEl = document.getElementById('cart-count');
+        const cartItemsEl = document.getElementById('cart-items');
+        const cartTotalEl = document.getElementById('cart-total');
+        const emptyCartMessageEl = document.getElementById('empty-cart-message');
+        const checkoutButtonEl = document.getElementById('checkout-button');
+        const cartModalEl = document.getElementById('cart-modal');
+        const cartBackdropEl = document.getElementById('cart-backdrop');
+        const notificationBoxEl = document.getElementById('notification-box');
+
+        // --- Utility Functions ---
+
+        /**
+         * Formats a number into USD currency string.
+         * @param {number} amount
+         * @returns {string}
+         */
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD'
+            }).format(amount);
+        };
+
+        /**
+         * Shows a temporary notification message.
+         * @param {string} message
+         */
+        const showNotification = (message) => {
+            notificationBoxEl.innerHTML = message;
+            notificationBoxEl.classList.remove('hidden');
+            notificationBoxEl.classList.add('animate-slide-in');
+            setTimeout(() => {
+                notificationBoxEl.classList.remove('animate-slide-in');
+                notificationBoxEl.classList.add('hidden');
+            }, 3000); // Hide after 3 seconds
+        };
+
+        /**
+         * Renders the HTML for a single product card.
+         * @param {object} product
+         * @returns {string}
+         */
+        const renderProductCard = (product) => {
+            return `
+                <div class="bg-white p-6 rounded-xl shadow-xl hover:shadow-2xl transition duration-300 flex flex-col transform hover:-translate-y-1">
+                    <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-48 object-cover rounded-lg mb-4 border border-slate-100">
+                    <h3 class="text-xl font-bold text-secondary mb-2">${product.name}</h3>
+                    <p class="text-slate-500 text-sm flex-grow mb-3">${product.description}</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="text-2xl font-extrabold text-primary">${formatCurrency(product.price)}</span>
+                        <button onclick="addToCart(${product.id})"
+                                class="bg-primary text-white px-4 py-2 rounded-lg font-semibold text-sm hover:bg-indigo-700 transition duration-300 shadow-md shadow-primary/30">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `;
+        };
+
+        /**
+         * Renders the HTML for a single item in the cart modal.
+         * @param {object} item - An item from the cart array.
+         * @returns {string}
+         */
+        const renderCartItem = (item) => {
+            return `
+                <div class="flex items-center space-x-4 p-3 bg-white rounded-lg shadow-md">
+                    <img src="${item.imageUrl}" alt="${item.name}" class="w-16 h-16 object-cover rounded-md border border-slate-100">
+                    <div class="flex-grow">
+                        <h4 class="font-semibold text-secondary truncate">${item.name}</h4>
+                        <p class="text-sm text-slate-500">${formatCurrency(item.price)} x ${item.quantity}</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-lg font-bold text-primary">${formatCurrency(item.price * item.quantity)}</span>
+                        <button onclick="removeFromCart(${item.id})"
+                                class="p-1 text-red-500 rounded-full hover:bg-red-100 transition duration-150">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+        };
+
+
+        /**
+         * Updates the entire cart UI: count, item list, and total.
+         */
+        const updateCartUI = () => {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            // 1. Update Cart Count in Header
+            cartCountEl.textContent = totalItems;
+
+            // 2. Update Cart Items List
+            if (cart.length === 0) {
+                emptyCartMessageEl.classList.remove('hidden');
+                cartItemsEl.innerHTML = ''; // Clear previous items
+                cartItemsEl.appendChild(emptyCartMessageEl);
+            } else {
+                emptyCartMessageEl.classList.add('hidden');
+                cartItemsEl.innerHTML = cart.map(renderCartItem).join('');
+            }
+
+            // 3. Update Cart Total
+            cartTotalEl.textContent = formatCurrency(subtotal);
+
+            // 4. Update Checkout Button State
+            checkoutButtonEl.disabled = cart.length === 0;
+        };
+
+        /**
+         * Adds a product to the cart.
+         * @param {number} productId
+         */
+        window.addToCart = (productId) => {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+                showNotification(`${product.name} quantity updated in cart!`);
+            } else {
+                cart.push({ ...product, quantity: 1 });
+                showNotification(`${product.name} added to cart!`);
+            }
+
+            updateCartUI();
+        };
+
+        /**
+         * Removes an item (completely) from the cart.
+         * @param {number} productId
+         */
+        window.removeFromCart = (productId) => {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            // For simplicity, this removes the item entirely, not just reducing quantity
+            cart = cart.filter(item => item.id !== productId);
+            showNotification(`${product.name} removed from cart.`);
+            updateCartUI();
+        };
+
+        /**
+         * Toggles the visibility of the cart modal.
+         * @param {boolean} show
+         */
+        const toggleCartModal = (show) => {
+            if (show) {
+                cartModalEl.classList.remove('translate-x-full');
+                cartBackdropEl.classList.remove('hidden');
+            } else {
+                cartModalEl.classList.add('translate-x-full');
+                // Delay hiding backdrop until after transition
+                setTimeout(() => {
+                    cartBackdropEl.classList.add('hidden');
+                }, 500);
+            }
+        };
+
+        // --- Event Listeners and Initial Setup ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Render all product cards on load
+            productListEl.innerHTML = products.map(renderProductCard).join('');
+
+            // Initial cart UI update
+            updateCartUI();
+
+            // Setup Cart Button Listeners
+            document.getElementById('cart-button').addEventListener('click', () => toggleCartModal(true));
+            document.getElementById('close-cart-button').addEventListener('click', () => toggleCartModal(false));
+            cartBackdropEl.addEventListener('click', () => toggleCartModal(false));
+
+            // Checkout button action
+            checkoutButtonEl.addEventListener('click', () => {
+                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                toggleCartModal(false);
+                cart = []; // Empty the cart
+                updateCartUI();
+                showNotification(`🎉 Checkout successful! Total: ${formatCurrency(total)}. (Demo only, no actual transaction occurred)`);
+            });
+        });
+
+    </script>
+</body>
+</html>
